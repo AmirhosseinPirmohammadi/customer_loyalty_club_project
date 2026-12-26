@@ -1,0 +1,31 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Customer Loyalty Club API", "version": "1.0.0"},
+  "servers": [{"url": "http://127.0.0.1:5000"}],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}
+    }
+  },
+  "paths": {
+    "/api/health": {"get": {"summary": "Health and database check", "responses": {"200": {"description": "Healthy"}}}},
+    "/api/register": {"post": {"summary": "Register a customer", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["username", "password"], "properties": {"username": {"type": "string"}, "password": {"type": "string", "format": "password"}}}}}}, "responses": {"201": {"description": "Registered"}, "400": {"description": "Invalid input"}, "409": {"description": "Username exists"}}}},
+    "/api/login": {"post": {"summary": "Login", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["username", "password"], "properties": {"username": {"type": "string"}, "password": {"type": "string", "format": "password"}}}}}}, "responses": {"200": {"description": "JWT returned"}, "401": {"description": "Invalid credentials"}}}},
+    "/api/logout": {"post": {"summary": "Acknowledge logout (token is not revoked)", "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Acknowledged"}}}},
+    "/api/me": {"get": {"summary": "Current user profile", "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Profile"}}}},
+    "/api/products": {"get": {"summary": "List products", "parameters": [{"in": "query", "name": "limit", "schema": {"type": "integer", "default": 100}}, {"in": "query", "name": "offset", "schema": {"type": "integer", "default": 0}}], "responses": {"200": {"description": "Product list"}}}},
+    "/api/products/{product_id}": {"get": {"summary": "Get product", "parameters": [{"in": "path", "name": "product_id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"description": "Product"}, "404": {"description": "Not found"}}}},
+    "/api/admin/products": {"get": {"summary": "Admin list products", "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Products"}}}, "post": {"summary": "Create product", "security": [{"BearerAuth": []}], "responses": {"201": {"description": "Created"}}}},
+    "/api/admin/products/{product_id}": {"put": {"summary": "Replace product", "security": [{"BearerAuth": []}], "parameters": [{"in": "path", "name": "product_id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"description": "Updated"}}}, "patch": {"summary": "Partially update product", "security": [{"BearerAuth": []}], "parameters": [{"in": "path", "name": "product_id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"description": "Updated"}}}, "delete": {"summary": "Delete product", "security": [{"BearerAuth": []}], "parameters": [{"in": "path", "name": "product_id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"description": "Deleted"}, "409": {"description": "Referenced product"}}}},
+    "/api/cart": {"get": {"summary": "Get cart", "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Cart"}}}, "delete": {"summary": "Clear cart", "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Cleared"}}}},
+    "/api/cart/items": {"post": {"summary": "Add cart item", "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Added"}}}},
+    "/api/cart/items/{product_id}": {"put": {"summary": "Update cart item quantity", "security": [{"BearerAuth": []}], "parameters": [{"in": "path", "name": "product_id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"description": "Updated"}}}, "delete": {"summary": "Remove cart item", "security": [{"BearerAuth": []}], "parameters": [{"in": "path", "name": "product_id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"description": "Removed"}}}},
+    "/api/checkout": {"post": {"summary": "Place order with optional points redemption", "security": [{"BearerAuth": []}], "responses": {"201": {"description": "Order placed"}, "409": {"description": "Stock or points conflict"}}}},
+    "/api/orders": {"get": {"summary": "Current user's orders", "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Orders"}}}},
+    "/api/loyalty": {"get": {"summary": "Current user's loyalty balance", "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Loyalty summary"}}}},
+    "/api/loyalty/transactions": {"get": {"summary": "Current user's loyalty transactions", "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Transactions"}}}},
+    "/api/admin/loyalty/users": {"get": {"summary": "List customer balances", "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Customers"}}}},
+    "/api/admin/loyalty/users/{target_user_id}/adjust": {"post": {"summary": "Adjust customer points", "security": [{"BearerAuth": []}], "parameters": [{"in": "path", "name": "target_user_id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"description": "Adjusted"}}}},
+    "/api/admin/logs": {"get": {"summary": "Search audit logs", "security": [{"BearerAuth": []}], "responses": {"200": {"description": "Audit logs"}}}}
+  }
+}
